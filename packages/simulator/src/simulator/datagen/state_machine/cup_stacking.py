@@ -47,8 +47,9 @@ _GRIPPER_DOWN_ROLL_W = math.pi
 _GRIPPER_DOWN_PITCH_W = 0.0
 _GRIPPER_DOWN_YAW_OFFSET_RANGE = (-0.15, 0.15)
 
-_SUCCESS_X_RANGE = (-0.05, 0.05)
-_SUCCESS_Y_RANGE = (-0.05, 0.05)
+_SUCCESS_X_RANGE = (-0.02, 0.02)
+_SUCCESS_Y_RANGE = (-0.02, 0.02)
+_SUCCESS_Z_RANGE = (0.08, 0.10)
 
 _FRANKA_REST_JOINT_POS = {
     "panda_joint1": 0.0,
@@ -186,6 +187,8 @@ class CupStackingStateMachine(StateMachineBase):
         done = torch.logical_and(done, blue_cup_pos[:, 0] > pink_cup_pos[:, 0] + _SUCCESS_X_RANGE[0])
         done = torch.logical_and(done, blue_cup_pos[:, 1] < pink_cup_pos[:, 1] + _SUCCESS_Y_RANGE[1])
         done = torch.logical_and(done, blue_cup_pos[:, 1] > pink_cup_pos[:, 1] + _SUCCESS_Y_RANGE[0])
+        dz = blue_cup_pos[:, 2] - pink_cup_pos[:, 2]
+        done = torch.logical_and(done, (dz >= _SUCCESS_Z_RANGE[0]) & (dz <= _SUCCESS_Z_RANGE[1]))
         return done
 
     def check_success(self, env) -> bool:
